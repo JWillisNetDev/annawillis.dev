@@ -7,6 +7,11 @@
 @source not '../../target';
 
 @theme {
+    --color-paper: #fff9ed;
+    --color-ink: #171717;
+    --color-peach: #ffb4a2;
+    --color-mint: #b8e0d2;
+    --color-yellow: #ffe066;
     --font-sans:
         'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
