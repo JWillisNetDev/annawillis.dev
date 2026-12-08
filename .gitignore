@@ -1,0 +1,81 @@
+# Rust
+/target
+*.pdb
+*.rs.bk
+*.profraw
+*.profdata
+
+# Dependencies
+/node_modules
+/vendor
+
+# React frontend, Vite, and Inertia assets
+/.vite
+/dist
+/public/build
+/public/hot
+/bootstrap/ssr
+/coverage
+/.nyc_output
+.cache
+.parcel-cache
+
+# Package-manager local files
+.npm
+.pnpm-store
+.yarn/*
+!.yarn/releases
+!.yarn/plugins
+.pnp.*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Laravel for Rust environment and secrets
+.env
+.env.*
+!.env.example
+/.cargo/config.local.toml
+*.pem
+*.key
+
+# Laravel for Rust runtime storage
+/storage/app/*
+!/storage/app/.gitignore
+/storage/logs/*
+!/storage/logs/.gitignore
+/storage/framework/*
+
+# Local databases
+/database/*.sqlite
+/database/*.sqlite3
+/database/*.sqlite-*
+*.db
+
+# Logs and runtime files
+*.log
+*.pid
+*.seed
+
+# Editors and IDEs
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.sublime-project
+*.sublime-workspace
+*.code-workspace
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+*~
