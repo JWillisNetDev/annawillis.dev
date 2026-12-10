@@ -61,3 +61,49 @@ async fn non_admin_users_cannot_log_in_through_the_admin_page(app: Application) 
 
     Ok(())
 }
+
+#[laravel::test]
+async fn admin_create_command_creates_an_admin_with_a_generated_password(app: Application) -> laravel::Result<()> {
+    let command = app
+        .command_args(["admin:create", "Anna Willis", "anna@example.com"])
+        .await;
+
+    command
+        .assert_successful()
+        .assert_error_output_contains("Administrator account created");
+
+    let password = command
+        .output()
+        .lines()
+        .find_map(|line| line.strip_prefix("Generated password: "))
+        .expect("command should print the generated password");
+    let admin = User::first_where(User::email.eq("anna@example.com"))
+        .await?
+        .expect("command should create the administrator");
+
+    assert!(admin.is_admin);
+    assert!(password.len() >= 16);
+
+    app.post("/admin/login")
+        .form([("email", "anna@example.com"), ("password", password)])
+        .await
+        .assert_redirect_to("/admin")
+        .assert_authenticated_as(&admin);
+
+    let duplicate = app
+        .command_args(["admin:create", "Different Name", "anna@example.com"])
+        .await;
+
+    duplicate
+        .assert_exit_code(1)
+        .assert_error_output_contains("already exists");
+    assert_eq!(
+        User::first_where(User::email.eq("anna@example.com"))
+            .await?
+            .unwrap()
+            .name,
+        "Anna Willis"
+    );
+
+    Ok(())
+}
