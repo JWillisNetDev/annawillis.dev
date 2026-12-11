@@ -47,5 +47,5 @@ pub async fn show(Authenticated(user): Authenticated<User>) -> laravel::Result<P
         laravel::abort!(403);
     }
 
-    Ok(inertia::render("Admin/Index", props! { "name" => &user.name }))
+    Ok(inertia::render("Admin/Index", props! { "name" => &user.name }).encrypt_history(true))
 }
