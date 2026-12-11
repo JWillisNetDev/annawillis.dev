@@ -1,10 +1,30 @@
 use app::models::User;
-use laravel::model::create;
+use laravel::model::{create, update};
 use laravel::testing::prelude::*;
 
 #[laravel::test]
 async fn guests_are_redirected_to_the_admin_login_page(app: Application) {
     app.get("/admin").await.assert_redirect_to("/admin/login");
+}
+
+#[laravel::test]
+async fn user_emails_are_normalized_on_create_update_and_search(_app: Application) -> laravel::Result<()> {
+    let mut user = create!(User::factory() {
+        email: "UPPER@EXAMPLE.COM",
+    })
+    .await?;
+
+    assert_eq!(user.email, "upper@example.com");
+
+    update!(user {
+        email: "CHANGED@EXAMPLE.COM",
+    })
+    .await?;
+
+    assert_eq!(user.email, "changed@example.com");
+    assert!(User::find_by_email("CHANGED@EXAMPLE.COM").await?.is_some());
+
+    Ok(())
 }
 
 #[laravel::test]
@@ -46,7 +66,7 @@ async fn administrators_can_log_in_with_email_and_password(app: Application) -> 
     .await?;
 
     app.post("/admin/login")
-        .form([("email", "owner@example.com"), ("password", "password")])
+        .form([("email", "OWNER@EXAMPLE.COM"), ("password", "password")])
         .await
         .assert_redirect_to("/admin")
         .assert_authenticated_as(&admin);
@@ -82,7 +102,7 @@ async fn non_admin_users_cannot_log_in_through_the_admin_page(app: Application) 
 #[laravel::test]
 async fn admin_create_command_creates_an_admin_with_a_generated_password(app: Application) -> laravel::Result<()> {
     let command = app
-        .command_args(["admin:create", "Anna Willis", "anna@example.com"])
+        .command_args(["admin:create", "Anna Willis", "ANNA@EXAMPLE.COM"])
         .await;
 
     command
@@ -108,7 +128,7 @@ async fn admin_create_command_creates_an_admin_with_a_generated_password(app: Ap
         .assert_authenticated_as(&admin);
 
     let duplicate = app
-        .command_args(["admin:create", "Different Name", "anna@example.com"])
+        .command_args(["admin:create", "Different Name", "ANNA@EXAMPLE.COM"])
         .await;
 
     duplicate

@@ -1,9 +1,9 @@
 use laravel::auth::{Authenticatable, RememberToken};
 use laravel::hash::PasswordHash;
-use laravel::model::{Faker, IntoCreate, create, factory, model};
+use laravel::model::{Changes, Draft, Faker, Hooks, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 
-#[model]
+#[model(hooks)]
 #[derive(Authenticatable)]
 pub struct User {
     pub id: u64,
@@ -17,6 +17,33 @@ pub struct User {
     pub remember_token: Option<RememberToken>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
+}
+
+impl Hooks for User {
+    async fn creating(user: &mut Draft<Self>) -> laravel::Result<()> {
+        if let Some(email) = user.get(User::email).cloned() {
+            user.set(User::email, Self::normalize_email(&email));
+        }
+
+        Ok(())
+    }
+
+    async fn updating(&mut self, _changes: &Changes<Self>) -> laravel::Result<()> {
+        self.email = Self::normalize_email(&self.email);
+
+        Ok(())
+    }
+}
+
+impl User {
+    pub fn normalize_email(email: &str) -> String {
+        email.to_lowercase()
+    }
+
+    pub async fn find_by_email(email: &str) -> laravel::Result<Option<Self>> {
+        let email = Self::normalize_email(email);
+        User::first_where(User::email.eq(email)).await
+    }
 }
 
 #[factory(User)]

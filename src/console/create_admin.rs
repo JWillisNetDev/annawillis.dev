@@ -7,7 +7,7 @@ use crate::models::User;
 /// Create an administrator account with a generated password.
 #[command("admin:create")]
 pub async fn create_admin(name: String, email: String, console: &mut Console) -> laravel::Result<()> {
-    if User::first_where(User::email.eq(&email)).await?.is_some() {
+    if User::find_by_email(&email).await?.is_some() {
         return Err(std::io::Error::other(format!("A user with email `{email}` already exists.")).into());
     }
 

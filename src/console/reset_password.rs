@@ -14,7 +14,7 @@ pub async fn reset_password(
         Some(email) => email,
         None => console.ask("Which user's email address?").required(true).await?,
     };
-    let mut user = User::first_where(User::email.eq(&email))
+    let mut user = User::find_by_email(&email)
         .await?
         .ok_or_else(|| std::io::Error::other(format!("No user found with email `{email}`.")))?;
     let password = str::password(16);
