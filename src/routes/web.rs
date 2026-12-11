@@ -16,6 +16,9 @@ pub fn routes(route: &mut Router) {
         .post("/admin/logout", admin_sessions::logout)
         .middleware(Authenticate);
     route
+        .inertia("/admin/reset-password", "Admin/ResetPassword")
+        .middleware(Authenticate);
+    route
         .fallback(async || laravel::abort(404))
         .without_middleware::<PreventRequestForgery>();
 }
