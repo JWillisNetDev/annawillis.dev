@@ -1,6 +1,6 @@
 use laravel::auth::{Auth, Authenticated};
 use laravel::hash::Password;
-use laravel::inertia::{self, Page, props};
+use laravel::inertia::{self, Inertia, Page, props};
 use laravel::prelude::*;
 use laravel::validation::invalid;
 
@@ -32,6 +32,13 @@ pub async fn login(auth: Auth<User>, Valid(form): Valid<Login>) -> laravel::Resu
     auth.login(&user).await?;
 
     Ok(Redirect::to("/admin"))
+}
+
+pub async fn logout(auth: Auth<User>, inertia: Inertia) -> laravel::Result<Redirect> {
+    auth.logout().await?;
+    inertia.clear_history();
+
+    Ok(Redirect::to("/admin/login"))
 }
 
 #[laravel::auth::page(home)]

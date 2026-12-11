@@ -1,5 +1,6 @@
 mod create_admin;
 mod inspire;
+mod reset_password;
 
 use laravel::schedule::{self, Schedule};
 

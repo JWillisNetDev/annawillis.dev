@@ -13,6 +13,22 @@ async fn the_admin_login_page_is_rendered(app: Application) {
 }
 
 #[laravel::test]
+async fn administrators_can_log_out_and_are_redirected_to_the_login_page(app: Application) -> laravel::Result<()> {
+    let admin = create!(User::factory() {
+        is_admin: true,
+    })
+    .await?;
+
+    app.post("/admin/logout")
+        .acting_as(&admin)
+        .await
+        .assert_redirect_to("/admin/login")
+        .assert_guest();
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn non_admin_users_cannot_access_the_admin_page(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
 
@@ -105,6 +121,57 @@ async fn admin_create_command_creates_an_admin_with_a_generated_password(app: Ap
             .name,
         "Anna Willis"
     );
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn admin_reset_password_command_sets_a_generated_password(app: Application) -> laravel::Result<()> {
+    let user = create!(User::factory() {
+        is_admin: true,
+    })
+    .await?;
+    let command = app.command_args(["admin:reset-password", "--email", &user.email]).await;
+
+    command
+        .assert_successful()
+        .assert_error_output_contains("Password reset");
+
+    let password = command
+        .output()
+        .lines()
+        .find_map(|line| line.strip_prefix("Generated password: "))
+        .expect("command should print the generated password");
+    assert_eq!(password.len(), 16);
+
+    app.post("/admin/login")
+        .form([("email", user.email.as_str()), ("password", password)])
+        .await
+        .assert_redirect_to("/admin")
+        .assert_authenticated_as(&user);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn admin_reset_password_command_accepts_short_email_option(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    app.command_args(["admin:reset-password", "-e", &user.email])
+        .await
+        .assert_successful();
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn admin_reset_password_command_prompts_when_email_is_omitted(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    app.command("admin:reset-password")
+        .expects_question("Which user's email address?", &user.email)
+        .await
+        .assert_successful();
 
     Ok(())
 }
