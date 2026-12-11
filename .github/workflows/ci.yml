@@ -2,7 +2,7 @@ name: CI
 
 on:
     push:
-        branches: [main, master, 0.x]
+        branches: [main]
     pull_request:
 
 permissions:
@@ -13,6 +13,23 @@ concurrency:
     cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+    copilot-review:
+        name: Copilot Review
+        if: github.event_name == 'pull_request'
+        runs-on: ubuntu-latest
+        permissions:
+            pull-requests: write
+        steps:
+            - name: Request Copilot review
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  curl --fail-with-body --location --request POST \
+                      --header "Authorization: Bearer ${GH_TOKEN}" \
+                      --header "Accept: application/vnd.github+json" \
+                      --header "X-GitHub-Api-Version: 2026-03-10" \
+                      "https://api.github.com/repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/copilot-code-review"
+
     rust:
         name: Rust
         runs-on: ubuntu-latest
