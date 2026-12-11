@@ -33,7 +33,7 @@ export default function Index({ name }: Props) {
                     href="/admin/logout"
                     method="post"
                     as="button"
-                    className="border-[3px] border-ink bg-error px-4 py-2 font-bold text-white shadow-[3px_3px_0_var(--color-ink)]"
+                    className="cursor-pointer border-[3px] border-ink bg-error px-4 py-2 font-bold text-white shadow-[3px_3px_0_var(--color-ink)]"
                 >
                     Log Out
                 </Link>
