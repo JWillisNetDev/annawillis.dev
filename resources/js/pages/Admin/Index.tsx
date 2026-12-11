@@ -27,7 +27,7 @@ export default function Index({ name }: Props) {
             <div
                 ref={logoutControl}
                 onFocusCapture={() => setLogoutVisible(true)}
-                className={`fixed right-4 z-50 transition-[top] duration-300 ease-in-out motion-reduce:transition-none ${logoutVisible ? 'top-0' : '-top-12'}`}
+                className={`fixed right-4 z-50 transition-[top] duration-300 ease-in-out motion-reduce:transition-none [@media(hover:none)]:top-0 ${logoutVisible ? 'top-0' : '-top-12'}`}
             >
                 <Link
                     href="/admin/logout"
