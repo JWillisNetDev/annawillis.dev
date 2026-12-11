@@ -27,7 +27,7 @@ pub async fn login(auth: Auth<User>, Valid(form): Valid<Login>) -> laravel::Resu
     };
 
     if !user.is_admin {
-        invalid!(email => "This user does not have sufficient privileges.");
+        invalid!(email => "These credentials do not match our records.");
     }
 
     auth.login(&user).await?;
