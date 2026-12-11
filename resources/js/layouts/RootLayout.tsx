@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import RootNav from './RootNav';
+import RootNav from '../components/RootNav';
 
 export default function RootLayout({ children }: { children: ReactNode }) {
     return (

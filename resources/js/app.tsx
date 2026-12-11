@@ -1,6 +1,6 @@
 import '../css/app.css';
 import { createInertiaApp, router } from '@inertiajs/react';
-import RootLayout from './components/RootLayout';
+import RootLayout from './layouts/RootLayout';
 
 void createInertiaApp({
     serverHead: true,
