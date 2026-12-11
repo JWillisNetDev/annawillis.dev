@@ -1,9 +1,12 @@
 import { usePage } from '@inertiajs/react';
 
 export default function RootNav() {
-    const { authenticated } = usePage<{ authenticated: boolean }>().props;
+    const { authenticated, is_admin } = usePage<{
+        authenticated: boolean;
+        is_admin: boolean;
+    }>().props;
 
-    if (!authenticated) {
+    if (!authenticated || !is_admin) {
         return null;
     }
 

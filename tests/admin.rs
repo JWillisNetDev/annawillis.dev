@@ -76,7 +76,8 @@ async fn administrators_can_log_in_with_email_and_password(app: Application) -> 
         .await
         .assert_inertia()
         .component("Admin/Index")
-        .equals("authenticated", true);
+        .equals("authenticated", true)
+        .equals("is_admin", true);
 
     Ok(())
 }
