@@ -56,6 +56,123 @@ async fn administrators_can_render_the_reset_password_page(app: Application) -> 
 }
 
 #[laravel::test]
+async fn administrators_can_change_their_password(app: Application) -> laravel::Result<()> {
+    let admin = create!(User::factory() {
+        email: "owner@example.com",
+        is_admin: true,
+        password: "old-password",
+    })
+    .await?;
+
+    app.post("/admin/reset-password")
+        .acting_as(&admin)
+        .form([
+            ("current_password", "old-password"),
+            ("password", "new-password"),
+            ("password_confirmation", "new-password"),
+        ])
+        .await
+        .assert_redirect_to("/admin");
+
+    app.post("/admin/logout")
+        .acting_as(&admin)
+        .await
+        .assert_redirect_to("/admin/login");
+
+    app.post("/admin/login")
+        .from("/admin/login")
+        .form([("email", "owner@example.com"), ("password", "old-password")])
+        .await
+        .assert_redirect_back_with_errors(&["email"]);
+
+    app.post("/admin/login")
+        .form([("email", "owner@example.com"), ("password", "new-password")])
+        .await
+        .assert_redirect_to("/admin")
+        .assert_authenticated_as(&admin);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn password_change_rejects_an_incorrect_old_password(app: Application) -> laravel::Result<()> {
+    let admin = create!(User::factory() {
+        is_admin: true,
+        password: "old-password",
+    })
+    .await?;
+
+    app.post("/admin/reset-password")
+        .acting_as(&admin)
+        .from("/admin/reset-password")
+        .form([
+            ("old_password", "wrong-password"),
+            ("new_password", "new-password"),
+            ("verify_new_password", "new-password"),
+        ])
+        .await
+        .assert_redirect_back_with_errors(&["old_password"]);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn password_change_rejects_a_mismatched_verification(app: Application) -> laravel::Result<()> {
+    let admin = create!(User::factory() {
+        is_admin: true,
+        password: "old-password",
+    })
+    .await?;
+
+    app.post("/admin/reset-password")
+        .acting_as(&admin)
+        .from("/admin/reset-password")
+        .form([
+            ("old_password", "old-password"),
+            ("new_password", "new-password"),
+            ("verify_new_password", "different-password"),
+        ])
+        .await
+        .assert_redirect_back_with_errors(&["new_password"]);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn password_change_rejects_standard_mismatched_verification(app: Application) -> laravel::Result<()> {
+    let admin = create!(User::factory() {
+        is_admin: true,
+        password: "old-password",
+    })
+    .await?;
+
+    app.post("/admin/reset-password")
+        .acting_as(&admin)
+        .from("/admin/reset-password")
+        .form([
+            ("current_password", "old-password"),
+            ("password", "new-password"),
+            ("password_confirmation", "different-password"),
+        ])
+        .await
+        .assert_redirect_back_with_errors(&["password"]);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn guests_cannot_change_a_password(app: Application) {
+    app.post("/admin/reset-password")
+        .form([
+            ("current_password", "old-password"),
+            ("password", "new-password"),
+            ("password_confirmation", "new-password"),
+        ])
+        .await
+        .assert_redirect_to("/admin/login");
+}
+
+#[laravel::test]
 async fn administrators_can_log_out_and_are_redirected_to_the_login_page(app: Application) -> laravel::Result<()> {
     let admin = create!(User::factory() {
         is_admin: true,
