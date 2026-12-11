@@ -33,6 +33,29 @@ async fn the_admin_login_page_is_rendered(app: Application) {
 }
 
 #[laravel::test]
+async fn guests_are_redirected_from_the_reset_password_page(app: Application) {
+    app.get("/admin/reset-password")
+        .await
+        .assert_redirect_to("/admin/login");
+}
+
+#[laravel::test]
+async fn administrators_can_render_the_reset_password_page(app: Application) -> laravel::Result<()> {
+    let admin = create!(User::factory() {
+        is_admin: true,
+    })
+    .await?;
+
+    app.get("/admin/reset-password")
+        .acting_as(&admin)
+        .await
+        .assert_inertia()
+        .component("Admin/ResetPassword");
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn administrators_can_log_out_and_are_redirected_to_the_login_page(app: Application) -> laravel::Result<()> {
     let admin = create!(User::factory() {
         is_admin: true,
