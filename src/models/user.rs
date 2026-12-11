@@ -1,4 +1,4 @@
-use laravel::auth::{Authenticatable, RememberToken};
+use laravel::auth::{Authenticatable, RememberToken, policy};
 use laravel::hash::PasswordHash;
 use laravel::model::{Changes, Draft, Faker, Hooks, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
@@ -44,6 +44,15 @@ impl User {
     pub async fn find_by_email(email: &str) -> laravel::Result<Option<Self>> {
         let email = Self::normalize_email(email);
         User::first_where(User::email.eq(email)).await
+    }
+}
+
+pub struct AdminPolicy;
+
+#[policy]
+impl AdminPolicy {
+    pub fn view_dashboard(user: &User) -> bool {
+        user.is_admin
     }
 }
 

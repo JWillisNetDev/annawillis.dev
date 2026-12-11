@@ -3,16 +3,18 @@ use laravel::http::middleware::PreventRequestForgery;
 use laravel::http::middleware::Throttle;
 use laravel::prelude::*;
 
-use crate::http::handlers::admin;
+use crate::http::handlers::{admin, admin_sessions};
 
 pub fn routes(route: &mut Router) {
     route.inertia("/", "Welcome");
-    route.get("/admin/login", admin::show_login);
+    route.get("/admin/login", admin_sessions::create);
     route
-        .post("/admin/login", admin::login)
+        .post("/admin/login", admin_sessions::login)
         .middleware(Throttle::per_minute(5).bucket("admin-login"));
     route.get("/admin", admin::show).middleware(Authenticate);
-    route.post("/admin/logout", admin::logout).middleware(Authenticate);
+    route
+        .post("/admin/logout", admin_sessions::logout)
+        .middleware(Authenticate);
     route
         .fallback(async || laravel::abort(404))
         .without_middleware::<PreventRequestForgery>();

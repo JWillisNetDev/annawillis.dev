@@ -100,6 +100,36 @@ async fn non_admin_users_cannot_log_in_through_the_admin_page(app: Application) 
 }
 
 #[laravel::test]
+async fn admin_login_rejects_unknown_email(app: Application) -> laravel::Result<()> {
+    app.post("/admin/login")
+        .form([("email", "unknown@example.com"), ("password", "password")])
+        .from("/admin/login")
+        .await
+        .assert_redirect_back_with_errors(&["email"])
+        .assert_guest();
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn admin_login_rejects_wrong_password(app: Application) -> laravel::Result<()> {
+    create!(User::factory() {
+        email: "owner@example.com",
+        is_admin: true,
+    })
+    .await?;
+
+    app.post("/admin/login")
+        .form([("email", "owner@example.com"), ("password", "wrong-password")])
+        .from("/admin/login")
+        .await
+        .assert_redirect_back_with_errors(&["email"])
+        .assert_guest();
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn admin_create_command_creates_an_admin_with_a_generated_password(app: Application) -> laravel::Result<()> {
     let command = app
         .command_args(["admin:create", "Anna Willis", "ANNA@EXAMPLE.COM"])
@@ -180,6 +210,16 @@ async fn admin_reset_password_command_accepts_short_email_option(app: Applicatio
     app.command_args(["admin:reset-password", "-e", &user.email])
         .await
         .assert_successful();
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn admin_reset_password_command_rejects_unknown_email(app: Application) -> laravel::Result<()> {
+    app.command_args(["admin:reset-password", "--email", "unknown@example.com"])
+        .await
+        .assert_exit_code(1)
+        .assert_error_output_contains("No user found");
 
     Ok(())
 }
