@@ -1,6 +1,7 @@
-use app::models::User;
+use app::models::{Post, User};
 use laravel::model::create;
 use laravel::testing::prelude::*;
+use laravel::time::Timestamp;
 
 #[laravel::test]
 async fn the_homepage_is_rendered(app: Application) {
@@ -10,6 +11,42 @@ async fn the_homepage_is_rendered(app: Application) {
         .component("Welcome")
         .equals("authenticated", false)
         .equals("is_admin", false);
+}
+
+#[laravel::test]
+async fn the_blog_lists_posts_most_recent_first(app: Application) -> laravel::Result<()> {
+    create!(Post {
+        title: "Older Post",
+        blurb: "An older post blurb.",
+        content: "Older content",
+        created_at: "2026-12-10T12:00:00Z".parse::<Timestamp>()?,
+        updated_at: "2026-12-10T12:00:00Z".parse::<Timestamp>()?,
+    })
+    .await?;
+
+    create!(Post {
+        title: "Newest Post",
+        blurb: "A newest post blurb.",
+        content: "Newest content",
+        created_at: "2026-12-11T12:00:00Z".parse::<Timestamp>()?,
+        updated_at: "2026-12-11T14:30:00Z".parse::<Timestamp>()?,
+    })
+    .await?;
+
+    app.get("/blog")
+        .await
+        .assert_inertia()
+        .component("Blog")
+        .has_count("posts", 2)
+        .first("posts", |post| {
+            post.equals("title", "Newest Post")
+                .equals("blurb", "A newest post blurb.")
+                .equals("created_at", "2026-12-11T12:00:00Z")
+                .equals("updated_at", "2026-12-11T14:30:00Z")
+                .etc()
+        });
+
+    Ok(())
 }
 
 #[laravel::test]
