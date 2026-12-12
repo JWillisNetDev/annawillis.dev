@@ -3,10 +3,11 @@ use laravel::http::middleware::PreventRequestForgery;
 use laravel::http::middleware::Throttle;
 use laravel::prelude::*;
 
-use crate::http::handlers::{admin, admin_sessions};
+use crate::http::handlers::{admin, admin_sessions, posts};
 
 pub fn routes(route: &mut Router) {
     route.inertia("/", "Welcome");
+    route.get("/blog", posts::index);
     route.get("/admin/login", admin_sessions::create);
     route
         .post("/admin/login", admin_sessions::login)

@@ -7,6 +7,7 @@ use laravel::{
 pub struct Post {
     pub id: i64,
     pub title: String,
+    pub blurb: String,
     pub content: String,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
@@ -19,7 +20,8 @@ impl PostFactory {
     fn definition(fake: &mut Faker) -> impl IntoCreate<Post> {
         create!(Post {
             title: fake.unique().word(),
-            content: fake.words(25),
+            blurb: fake.paragraph(),
+            content: fake.paragraphs(3),
             created_at: fake.past(30.days()),
         })
     }
