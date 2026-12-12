@@ -55,13 +55,12 @@ export default function ResetPassword() {
                                     autoComplete="new-password"
                                     required
                                     aria-invalid={Boolean(errors.password_confirmation)}
-                                    aria-describedby={errors.password_confirmation ? 'password-confirmation-error' : undefined}
+                                    aria-describedby={
+                                        errors.password_confirmation ? 'password-confirmation-error' : undefined
+                                    }
                                     className="border-2 border-ink bg-paper px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                                 />
-                                <FormError
-                                    id="password-confirmation-error"
-                                    message={errors.password_confirmation}
-                                />
+                                <FormError id="password-confirmation-error" message={errors.password_confirmation} />
                             </div>
 
                             <button
