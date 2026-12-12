@@ -37,14 +37,40 @@ async fn the_blog_lists_posts_most_recent_first(app: Application) -> laravel::Re
         .await
         .assert_inertia()
         .component("Blog")
-        .has_count("posts", 2)
-        .first("posts", |post| {
+        .has_count("posts.data", 2)
+        .first("posts.data", |post| {
             post.equals("title", "Newest Post")
                 .equals("blurb", "A newest post blurb.")
                 .equals("created_at", "2026-12-11T12:00:00Z")
                 .equals("updated_at", "2026-12-11T14:30:00Z")
                 .etc()
         });
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn the_blog_paginates_posts(app: Application) -> laravel::Result<()> {
+    for _ in 0..11 {
+        create!(Post {
+            title: "Paginated Post",
+            blurb: "A paginated post blurb.",
+            content: "Paginated content",
+            created_at: "2026-12-11T12:00:00Z".parse::<Timestamp>()?,
+            updated_at: "2026-12-11T12:00:00Z".parse::<Timestamp>()?,
+        })
+        .await?;
+    }
+
+    app.get("/blog?page=2")
+        .await
+        .assert_inertia()
+        .component("Blog")
+        .equals("posts.current_page", 2)
+        .equals("posts.per_page", 10)
+        .equals("posts.total", 11)
+        .equals("posts.last_page", 2)
+        .has_count("posts.data", 1);
 
     Ok(())
 }
