@@ -50,6 +50,35 @@ async fn the_blog_lists_posts_most_recent_first(app: Application) -> laravel::Re
 }
 
 #[laravel::test]
+async fn blog_seed_posts_command_creates_one_post_by_default(app: Application) -> laravel::Result<()> {
+    app.command("blog:seed-posts")
+        .await
+        .assert_successful()
+        .assert_error_output_contains("Created 1 blog post(s)");
+
+    assert_eq!(Post::query().count().await?, 1);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn blog_seed_posts_command_accepts_short_and_long_count(app: Application) -> laravel::Result<()> {
+    app.command_args(["blog:seed-posts", "-c", "5"])
+        .await
+        .assert_successful()
+        .assert_error_output_contains("Created 5 blog post(s)");
+
+    app.command_args(["blog:seed-posts", "--count", "3"])
+        .await
+        .assert_successful()
+        .assert_error_output_contains("Created 3 blog post(s)");
+
+    assert_eq!(Post::query().count().await?, 8);
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn administrators_receive_the_admin_shared_prop(app: Application) -> laravel::Result<()> {
     let admin = create!(User::factory() {
         is_admin: true,
