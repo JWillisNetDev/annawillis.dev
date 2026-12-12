@@ -18,11 +18,14 @@ pub struct PostFactory;
 
 impl PostFactory {
     fn definition(fake: &mut Faker) -> impl IntoCreate<Post> {
+        let created_at = fake.past(30.days());
+
         create!(Post {
             title: fake.unique().word(),
             blurb: fake.paragraph(),
             content: fake.paragraphs(3),
-            created_at: fake.past(30.days()),
+            created_at: created_at,
+            updated_at: created_at,
         })
     }
 }
