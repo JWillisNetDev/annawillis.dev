@@ -1,6 +1,7 @@
 mod create_admin;
 mod inspire;
 mod reset_password;
+mod seed_posts;
 
 use laravel::schedule::{self, Schedule};
 
