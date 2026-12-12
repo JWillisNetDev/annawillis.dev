@@ -66,7 +66,7 @@ export default function ResetPassword() {
                             <button
                                 type="submit"
                                 disabled={processing}
-                                className="border-[3px] border-ink bg-yellow px-4 py-3 font-bold shadow-[4px_4px_0_var(--color-ink)] transition-transform hover:-translate-y-0.5 hover:translate-x-0.5 hover:shadow-[3px_3px_0-var(--color-ink)] disabled:cursor-wait disabled:opacity-60"
+                                className="border-[3px] border-ink bg-yellow px-4 py-3 font-bold shadow-[4px_4px_0_var(--color-ink)] transition-transform hover:-translate-y-0.5 hover:translate-x-0.5 hover:shadow-[3px_3px_0_var(--color-ink)] disabled:cursor-wait disabled:opacity-60"
                             >
                                 {processing ? 'Changing password…' : 'Change Password'}
                             </button>
