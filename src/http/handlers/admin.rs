@@ -27,6 +27,7 @@ pub async fn show(Authenticated(user): Authenticated<User>) -> laravel::Result<P
 }
 
 pub async fn reset_password(auth: Auth<User>, Valid(form): Valid<ChangePassword>) -> laravel::Result<Redirect> {
+    auth.authorize(AdminPolicy::view_dashboard, ()).await?;
     auth.update_password(&form.password).await?;
 
     Ok(Redirect::to("/admin"))
