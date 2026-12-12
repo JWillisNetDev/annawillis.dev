@@ -51,7 +51,7 @@ export default function Blog({ posts }: BlogProps) {
                         {posts.links.map((link, index) =>
                             link.url ? (
                                 <Link
-                                    key={link.url}
+                                    key={`${link.page ?? 'link'}-${index}-${link.url}`}
                                     href={link.url}
                                     preserveScroll
                                     aria-current={link.active ? 'page' : undefined}
