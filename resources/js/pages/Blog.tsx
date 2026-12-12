@@ -32,12 +32,9 @@ export default function Blog({ posts }: BlogProps) {
                 </Link>
                 <h1 className="text-5xl font-black tracking-tight sm:text-7xl">Blog</h1>
 
-                <div className="w-full">
-                    {posts.map((post, index) => (
-                        <div key={post.id}>
-                            <PostCard post={post} />
-                            {index < posts.length - 1 && <hr className="border-t-2 border-ink" />}
-                        </div>
+                <div className="flex w-full flex-col gap-4">
+                    {posts.map((post) => (
+                        <PostCard key={post.id} post={post} />
                     ))}
                 </div>
             </section>
