@@ -33,6 +33,75 @@ async fn the_admin_login_page_is_rendered(app: Application) {
 }
 
 #[laravel::test]
+async fn guests_are_redirected_from_the_create_post_page(app: Application) {
+    app.get("/admin/blog").await.assert_redirect_to("/admin/login");
+}
+
+#[laravel::test]
+async fn administrators_can_render_the_create_post_page(app: Application) -> laravel::Result<()> {
+    let admin = create!(User::factory() {
+        is_admin: true,
+    })
+    .await?;
+
+    app.get("/admin/blog")
+        .acting_as(&admin)
+        .await
+        .assert_inertia()
+        .component("Admin/CreatePost");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn non_administrators_cannot_create_posts(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    app.get("/admin/blog").acting_as(&user).await.assert_forbidden();
+
+    app.post("/admin/blog")
+        .acting_as(&user)
+        .form([
+            ("title", "Forbidden post"),
+            ("blurb", "This must not be created."),
+            ("content", "Forbidden content"),
+        ])
+        .await
+        .assert_forbidden();
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn administrators_can_create_posts(app: Application) -> laravel::Result<()> {
+    let admin = create!(User::factory() {
+        is_admin: true,
+    })
+    .await?;
+
+    app.post("/admin/blog")
+        .acting_as(&admin)
+        .form([
+            ("title", "A new post"),
+            ("blurb", "A short summary"),
+            ("content", "The full post content"),
+        ])
+        .await
+        .assert_redirect_to("/admin/blog");
+
+    let post = app::models::Post::query()
+        .first()
+        .await?
+        .expect("the post should be created");
+
+    assert_eq!(post.title, "A new post");
+    assert_eq!(post.blurb, "A short summary");
+    assert_eq!(post.content, "The full post content");
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn guests_are_redirected_from_the_reset_password_page(app: Application) {
     app.get("/admin/reset-password")
         .await

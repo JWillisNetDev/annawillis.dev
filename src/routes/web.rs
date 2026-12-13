@@ -8,6 +8,7 @@ use crate::http::handlers::{admin, admin_sessions, posts};
 pub fn routes(route: &mut Router) {
     route.inertia("/", "Welcome");
     route.get("/blog", posts::index);
+    route.get("/blog/{post}", posts::show);
     route.get("/admin/login", admin_sessions::create);
     route
         .post("/admin/login", admin_sessions::login)
@@ -16,6 +17,8 @@ pub fn routes(route: &mut Router) {
     route
         .post("/admin/logout", admin_sessions::logout)
         .middleware(Authenticate);
+    route.get("/admin/blog", posts::create).middleware(Authenticate);
+    route.post("/admin/blog", posts::store).middleware(Authenticate);
     route
         .inertia("/admin/reset-password", "Admin/ResetPassword")
         .middleware(Authenticate);

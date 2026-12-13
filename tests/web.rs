@@ -50,6 +50,26 @@ async fn the_blog_lists_posts_most_recent_first(app: Application) -> laravel::Re
 }
 
 #[laravel::test]
+async fn the_blog_post_show_page_renders_mdx_content(app: Application) -> laravel::Result<()> {
+    let post = create!(Post {
+        title: "MDX Post",
+        blurb: "A post with rich content.",
+        content: "# Hello\n\nThis is **MDX** content.",
+    })
+    .await?;
+
+    app.get(&format!("/blog/{}", post.id))
+        .await
+        .assert_inertia()
+        .component("Blog/Show")
+        .equals("post.title", "MDX Post")
+        .equals("post.blurb", "A post with rich content.")
+        .equals("post.content", "# Hello\n\nThis is **MDX** content.");
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn the_blog_paginates_posts(app: Application) -> laravel::Result<()> {
     for _ in 0..11 {
         create!(Post {

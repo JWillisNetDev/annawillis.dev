@@ -1,6 +1,20 @@
+use laravel::auth::Authenticated;
 use laravel::inertia::{self, Page, props};
+use laravel::model::create;
+use laravel::prelude::*;
 
-use crate::models::Post;
+use crate::models::{AdminPolicy, Post, User};
+
+#[laravel::input(fills = Post)]
+#[validate(authenticated)]
+pub struct StorePost {
+    #[validate(required, max_length(255))]
+    pub title: String,
+    #[validate(required, max_length(1000))]
+    pub blurb: String,
+    #[validate(required)]
+    pub content: String,
+}
 
 #[derive(serde::Serialize)]
 struct PostSummary {
@@ -26,4 +40,24 @@ pub async fn index() -> laravel::Result<Page> {
         });
 
     Ok(inertia::render("Blog", props! { posts }))
+}
+
+pub async fn show(post: Post) -> Page {
+    inertia::render("Blog/Show", props! { post })
+}
+
+pub async fn create(Authenticated(user): Authenticated<User>) -> laravel::Result<Page> {
+    user.authorize(AdminPolicy::view_dashboard, ()).await?;
+
+    Ok(inertia::render("Admin/CreatePost", props! {}))
+}
+
+pub async fn store(
+    Authenticated(user): Authenticated<User>,
+    Valid(form): Valid<StorePost>,
+) -> laravel::Result<Redirect> {
+    user.authorize(AdminPolicy::view_dashboard, ()).await?;
+    create!(Post { ..form }).await?;
+
+    Ok(Redirect::to("/admin/blog").with("status", "Blog post created"))
 }

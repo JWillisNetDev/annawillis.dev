@@ -12,6 +12,12 @@ export default function Index({ name }: Props) {
                 <h1 className="text-4xl font-black sm:text-5xl">Welcome, {name}</h1>
                 <div className="mt-8 flex flex-col items-center gap-4">
                     <Link
+                        href="/admin/blog"
+                        className="border-[3px] border-ink bg-yellow px-4 py-3 font-bold text-ink shadow-[4px_4px_0_var(--color-ink)]"
+                    >
+                        Create Blog Post
+                    </Link>
+                    <Link
                         href="/"
                         className="border-[3px] border-ink bg-primary px-4 py-3 font-bold text-ink shadow-[4px_4px_0_var(--color-ink)]"
                     >

@@ -1,3 +1,5 @@
+import { Link } from '@inertiajs/react';
+
 type PostCardProps = {
     post: {
         id: number;
@@ -26,7 +28,14 @@ export default function PostCard({ post }: PostCardProps) {
 
     return (
         <article className="flex flex-col gap-3 border-[3px] border-ink bg-peach p-6 shadow-[6px_6px_0_var(--color-ink)]">
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{post.title}</h2>
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                <Link
+                    href={`/blog/${post.id}`}
+                    className="underline decoration-2 underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+                >
+                    {post.title}
+                </Link>
+            </h2>
             <p className="text-sm leading-relaxed">{post.blurb}</p>
             <time
                 dateTime={wasEdited ? post.updated_at : post.created_at}
