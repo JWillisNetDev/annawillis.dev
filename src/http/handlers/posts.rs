@@ -2,6 +2,7 @@ use laravel::auth::Authenticated;
 use laravel::inertia::{self, Page, props};
 use laravel::model::create;
 use laravel::prelude::*;
+use laravel::validation::invalid;
 
 use crate::models::{AdminPolicy, Post, User};
 
@@ -57,7 +58,19 @@ pub async fn store(
     Valid(form): Valid<StorePost>,
 ) -> laravel::Result<Redirect> {
     user.authorize(AdminPolicy::view_dashboard, ()).await?;
-    create!(Post { ..form }).await?;
+    let slug = Post::slugify(&form.title);
+
+    if Post::slug_base(&form.title).is_empty() {
+        invalid!(title => "The title must produce a valid slug.");
+    }
+
+    create!(Post {
+        title: form.title,
+        slug,
+        blurb: form.blurb,
+        content: form.content,
+    })
+    .await?;
 
     Ok(Redirect::to("/admin/blog").with("status", "Blog post created"))
 }

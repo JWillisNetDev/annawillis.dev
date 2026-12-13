@@ -1,4 +1,4 @@
-use app::models::User;
+use app::models::{Post, User};
 use laravel::model::{create, update};
 use laravel::testing::prelude::*;
 
@@ -95,8 +95,44 @@ async fn administrators_can_create_posts(app: Application) -> laravel::Result<()
         .expect("the post should be created");
 
     assert_eq!(post.title, "A new post");
+    let prefix = "a-new-post";
+    assert_eq!(&post.slug[..prefix.len()], prefix);
+    assert_eq!(&post.slug[prefix.len()..prefix.len() + 1], "-");
     assert_eq!(post.blurb, "A short summary");
     assert_eq!(post.content, "The full post content");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn duplicate_post_titles_create_unique_slugs(app: Application) -> laravel::Result<()> {
+    let admin = create!(User::factory() {
+        is_admin: true,
+    })
+    .await?;
+
+    create!(Post {
+        title: "A new post",
+        slug: "a-new-post",
+        blurb: "An existing summary",
+        content: "Existing content",
+    })
+    .await?;
+
+    app.post("/admin/blog")
+        .acting_as(&admin)
+        .from("/admin/blog")
+        .form([
+            ("title", "A new post"),
+            ("blurb", "A duplicate summary"),
+            ("content", "Duplicate content"),
+        ])
+        .await
+        .assert_redirect_to("/admin/blog");
+
+    let posts = Post::query().get().await?;
+    assert_eq!(posts.len(), 2);
+    assert_ne!(posts[0].slug, posts[1].slug);
 
     Ok(())
 }

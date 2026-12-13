@@ -17,6 +17,7 @@ async fn the_homepage_is_rendered(app: Application) {
 async fn the_blog_lists_posts_most_recent_first(app: Application) -> laravel::Result<()> {
     create!(Post {
         title: "Older Post",
+        slug: "older-post",
         blurb: "An older post blurb.",
         content: "Older content",
         created_at: "2026-12-10T12:00:00Z".parse::<Timestamp>()?,
@@ -26,6 +27,7 @@ async fn the_blog_lists_posts_most_recent_first(app: Application) -> laravel::Re
 
     create!(Post {
         title: "Newest Post",
+        slug: "newest-post",
         blurb: "A newest post blurb.",
         content: "Newest content",
         created_at: "2026-12-11T12:00:00Z".parse::<Timestamp>()?,
@@ -53,6 +55,7 @@ async fn the_blog_lists_posts_most_recent_first(app: Application) -> laravel::Re
 async fn the_blog_post_show_page_renders_mdx_content(app: Application) -> laravel::Result<()> {
     let post = create!(Post {
         title: "MDX Post",
+        slug: "mdx-post",
         blurb: "A post with rich content.",
         content: "# Hello\n\nThis is **MDX** content.",
     })
@@ -71,9 +74,10 @@ async fn the_blog_post_show_page_renders_mdx_content(app: Application) -> larave
 
 #[laravel::test]
 async fn the_blog_paginates_posts(app: Application) -> laravel::Result<()> {
-    for _ in 0..11 {
+    for index in 0..11 {
         create!(Post {
             title: "Paginated Post",
+            slug: format!("paginated-post-{index}"),
             blurb: "A paginated post blurb.",
             content: "Paginated content",
             created_at: "2026-12-11T12:00:00Z".parse::<Timestamp>()?,
