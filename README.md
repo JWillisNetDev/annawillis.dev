@@ -12,6 +12,13 @@ Please, feel free to visit my personal website for more information about me!
 ## Tech Stack
 This project uses the default Laravel framework and tooling with Rust as the backend language, React as the frontend, and PostgreSQL (+ SQLite for local) as the database flavor.
 
+## Blog Content and MDX
+Blog posts use MDX in the `Post.content` field. The shared React `MdxRenderer` component is used to render the MDX content into HTML.
+
+The renderer uses `@mdx-js/mdx` and `@mdx-js/react` to evaluate and render React content in the browser. It maps headings, paragraphs, links, lists, blockquotes, code blocks, and horizontal rules to the site's styled components.
+
+MDX is capable of executing JavaScript expressions and components. For this reason, post content should be trusted administrator-authored content. The public post page at `/blog/{post}` uses the same renderer as the preview, so do not expose arbitrary MDX submission to untrusted users.
+
 ## Common Commands
 
 ### `laravel dev`
