@@ -1,4 +1,4 @@
-use app::models::{Post, User};
+use app::models::{PortfolioItem, Post, User};
 use laravel::model::create;
 use laravel::testing::prelude::*;
 use laravel::time::Timestamp;
@@ -124,6 +124,64 @@ async fn blog_seed_posts_command_accepts_short_and_long_count(app: Application) 
         .assert_error_output_contains("Created 3 blog post(s)");
 
     assert_eq!(Post::query().count().await?, 8);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn the_portfolio_lists_root_items_with_ordered_children(app: Application) -> laravel::Result<()> {
+    create!(PortfolioItem {
+        title: "Later Parent",
+        description: None::<String>,
+        child_of: None::<u64>,
+        date_start: "2026-12-10T12:00:00Z".parse::<Timestamp>()?,
+        date_end: "2026-12-11T12:00:00Z".parse::<Timestamp>()?,
+        order: 2,
+    })
+    .await?;
+
+    let first_parent = create!(PortfolioItem {
+        title: "First Parent",
+        description: Some("Parent description".to_string()),
+        child_of: None::<u64>,
+        date_start: "2026-12-01T12:00:00Z".parse::<Timestamp>()?,
+        date_end: "2026-12-02T12:00:00Z".parse::<Timestamp>()?,
+        order: 1,
+    })
+    .await?;
+
+    create!(PortfolioItem {
+        title: "Second Child",
+        description: None::<String>,
+        child_of: Some(first_parent.id),
+        date_start: "2026-12-03T12:00:00Z".parse::<Timestamp>()?,
+        date_end: "2026-12-04T12:00:00Z".parse::<Timestamp>()?,
+        order: 2,
+    })
+    .await?;
+
+    create!(PortfolioItem {
+        title: "First Child",
+        description: None::<String>,
+        child_of: Some(first_parent.id),
+        date_start: "2026-12-02T12:00:00Z".parse::<Timestamp>()?,
+        date_end: "2026-12-03T12:00:00Z".parse::<Timestamp>()?,
+        order: 1,
+    })
+    .await?;
+
+    app.get("/portfolio")
+        .await
+        .assert_inertia()
+        .component("Portfolio")
+        .has_count("portfolio_items", 2)
+        .first("portfolio_items", |item| {
+            item.equals("title", "First Parent")
+                .equals("description", "Parent description")
+                .has_count("children", 2)
+                .first("children", |child| child.equals("title", "First Child").etc())
+                .etc()
+        });
 
     Ok(())
 }
