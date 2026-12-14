@@ -61,7 +61,7 @@ async fn the_blog_post_show_page_renders_mdx_content(app: Application) -> larave
     })
     .await?;
 
-    app.get(&format!("/blog/{}", post.id))
+    app.get(format!("/blog/{}", post.id))
         .await
         .assert_inertia()
         .component("Blog/Show")
