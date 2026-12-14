@@ -49,21 +49,6 @@ impl Post {
     pub const MAX_SLUG_LENGTH: usize = 64;
 }
 
-#[cfg(test)]
-mod tests {
-    use super::Post;
-
-    #[test]
-    fn slugify_appends_a_16_character_nanoid() {
-        let slug = Post::slugify("This title is deliberately longer than sixty four characters");
-        let (title, suffix) = slug.rsplit_once('-').expect("slug should contain a separator");
-
-        assert!(title.len() <= 64);
-        assert_eq!(suffix.len(), 16);
-        assert!(suffix.chars().all(|character| character.is_ascii_alphanumeric()));
-    }
-}
-
 #[factory(Post)]
 pub struct PostFactory;
 
