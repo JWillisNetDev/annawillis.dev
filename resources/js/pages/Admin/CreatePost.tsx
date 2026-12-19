@@ -1,5 +1,6 @@
-import { Form, Link } from '@inertiajs/react';
+import { Form } from '@inertiajs/react';
 import { useState } from 'react';
+import LinkButton from '../../components/LinkButton';
 import MdxRenderer from '../../components/MdxRenderer';
 
 export default function CreatePost() {
@@ -8,21 +9,9 @@ export default function CreatePost() {
     return (
         <main className="min-h-screen bg-paper px-6 py-16 text-ink">
             <section className="mx-auto w-full max-w-6xl border-[3px] border-ink bg-white p-8 shadow-[6px_6px_0_var(--color-ink)] sm:p-12">
-                <Link
-                    href="/admin"
-                    className="mb-6 inline-flex items-center gap-2 border-2 border-ink bg-mint px-3 py-2 font-bold shadow-[3px_3px_0_var(--color-ink)]"
-                >
-                    <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="size-5">
-                        <path
-                            d="M16 10H4m0 0 5-5M4 10l5 5"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                        />
-                    </svg>
-                    <span>Admin Panel</span>
-                </Link>
+                <LinkButton href="/admin" tone="mint" size="small" back className="mb-6">
+                    Admin Panel
+                </LinkButton>
                 <p className="mb-3 text-sm font-bold uppercase tracking-widest">Administration</p>
                 <h1 className="mb-8 text-4xl font-black sm:text-5xl">Create Blog Post</h1>
 
