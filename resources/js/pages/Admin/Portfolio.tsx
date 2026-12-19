@@ -14,6 +14,7 @@ type Props = {
     portfolio_items: PortfolioItemProps[];
 };
 
+// Formatted date example: 03/26/1998 becomes "Mar 1998".
 function formatDate(timestamp: string) {
     return new Intl.DateTimeFormat('en-US', {
         year: 'numeric',
