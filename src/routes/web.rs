@@ -24,6 +24,9 @@ pub fn routes(route: &mut Router) {
         .get("/admin/portfolio", portfolio::admin_index)
         .middleware(Authenticate);
     route
+        .put("/admin/portfolio", portfolio::update)
+        .middleware(Authenticate);
+    route
         .inertia("/admin/reset-password", "Admin/ResetPassword")
         .middleware(Authenticate);
     route
