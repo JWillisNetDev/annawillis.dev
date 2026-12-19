@@ -38,6 +38,27 @@ async fn guests_are_redirected_from_the_create_post_page(app: Application) {
 }
 
 #[laravel::test]
+async fn guests_are_redirected_from_the_portfolio_page(app: Application) {
+    app.get("/admin/portfolio").await.assert_redirect_to("/admin/login");
+}
+
+#[laravel::test]
+async fn administrators_can_render_the_portfolio_page(app: Application) -> laravel::Result<()> {
+    let admin = create!(User::factory() {
+        is_admin: true,
+    })
+    .await?;
+
+    app.get("/admin/portfolio")
+        .acting_as(&admin)
+        .await
+        .assert_inertia()
+        .component("Admin/Portfolio");
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn administrators_can_render_the_create_post_page(app: Application) -> laravel::Result<()> {
     let admin = create!(User::factory() {
         is_admin: true,

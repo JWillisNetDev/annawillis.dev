@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import LinkButton from '../../components/LinkButton';
 
 interface Props {
     name: string;
@@ -11,25 +11,19 @@ export default function Index({ name }: Props) {
                 <p className="mb-3 text-sm font-bold uppercase tracking-widest">Administration</p>
                 <h1 className="text-4xl font-black sm:text-5xl">Welcome, {name}</h1>
                 <div className="mt-8 flex flex-col items-center gap-4">
-                    <Link
-                        href="/admin/blog"
-                        className="border-[3px] border-ink bg-yellow px-4 py-3 font-bold text-ink shadow-[4px_4px_0_var(--color-ink)]"
-                    >
+                    <LinkButton href="/admin/blog" tone="yellow">
                         Create Blog Post
-                    </Link>
-                    <Link
-                        href="/"
-                        className="border-[3px] border-ink bg-primary px-4 py-3 font-bold text-ink shadow-[4px_4px_0_var(--color-ink)]"
-                    >
+                    </LinkButton>
+                    <LinkButton href="/admin/portfolio" tone="mint">
+                        Manage Portfolio
+                    </LinkButton>
+                    <LinkButton href="/" tone="primary">
                         Navigate to Home
-                    </Link>
+                    </LinkButton>
                     {/* The password reset button should always be located at the bottom of the container. */}
-                    <Link
-                        href="/admin/reset-password"
-                        className="border-[3px] border-ink bg-error px-4 py-3 font-bold text-white shadow-[4px_4px_0_var(--color-ink)]"
-                    >
+                    <LinkButton href="/admin/reset-password" tone="error">
                         Reset Password
-                    </Link>
+                    </LinkButton>
                 </div>
             </section>
         </main>
