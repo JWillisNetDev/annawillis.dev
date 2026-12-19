@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import type { ComponentProps, ReactNode } from 'react';
+import Icon from './Icon';
 
 type Tone = 'yellow' | 'mint' | 'peach' | 'primary' | 'error' | 'paper';
 type Size = 'small' | 'medium' | 'large';
@@ -40,17 +41,7 @@ export default function LinkButton({
             {...props}
             className={`inline-flex items-center justify-center gap-2 border-[3px] border-ink font-bold shadow-[4px_4px_0_var(--color-ink)] transition-transform hover:-translate-y-0.5 hover:translate-x-0.5 hover:shadow-[3px_3px_0_var(--color-ink)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink ${tones[tone]} ${sizes[size]} ${className}`}
         >
-            {back && (
-                <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="size-5">
-                    <path
-                        d="M16 10H4m0 0 5-5M4 10l5 5"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                    />
-                </svg>
-            )}
+            {back && <Icon name="back" />}
             {children}
         </Link>
     );
