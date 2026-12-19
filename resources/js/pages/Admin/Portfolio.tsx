@@ -151,6 +151,7 @@ export default function Portfolio({ portfolio_items }: Props) {
 
     const dropChild = (event: DragEvent<HTMLElement>, targetRoleIndex: number, targetChildIndex: number) => {
         event.preventDefault();
+        event.stopPropagation();
         if (!draggedChild) {
             return;
         }
