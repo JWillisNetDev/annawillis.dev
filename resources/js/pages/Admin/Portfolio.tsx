@@ -16,12 +16,16 @@ type Props = {
 
 export default function Portfolio({ portfolio_items }: Props) {
     const [roles, setRoles] = useState<EditableRole[]>(() => editableRolesFromPortfolioItems(portfolio_items));
+    const [baselineRoles, setBaselineRoles] = useState<EditableRole[]>(() =>
+        editableRolesFromPortfolioItems(portfolio_items),
+    );
     const [deleteTarget, setDeleteTarget] = useState<
         { kind: 'role'; roleIndex: number } | { kind: 'child'; roleIndex: number; childIndex: number } | null
     >(null);
     const [draggedChild, setDraggedChild] = useState<{ roleIndex: number; childIndex: number } | null>(null);
     const [processing, setProcessing] = useState(false);
     const [errors, setErrors] = useState<Record<string, string>>({});
+    const hasChanges = JSON.stringify(roles) !== JSON.stringify(baselineRoles);
 
     const updateRole = (roleIndex: number, patch: Partial<EditableRole>) => {
         setRoles((current) => current.map((role, index) => (index === roleIndex ? { ...role, ...patch } : role)));
@@ -48,7 +52,7 @@ export default function Portfolio({ portfolio_items }: Props) {
             ...current,
             {
                 id: null,
-                title: 'New Role',
+                title: 'New Portfolio Item',
                 description: '',
                 date_start: today,
                 date_end: today,
@@ -63,7 +67,7 @@ export default function Portfolio({ portfolio_items }: Props) {
                 index === roleIndex
                     ? {
                           ...role,
-                          children: [...role.children, { id: null, title: 'New Item', description: '' }],
+                          children: [...role.children, { id: null, title: 'New Project', description: '' }],
                       }
                     : role,
             ),
@@ -137,7 +141,11 @@ export default function Portfolio({ portfolio_items }: Props) {
         savePortfolio(roles, {
             onFinish: () => setProcessing(false),
             onError: (pageErrors) => setErrors(pageErrors),
-            onSuccess: (savedPortfolioItems) => setRoles(editableRolesFromPortfolioItems(savedPortfolioItems)),
+            onSuccess: (savedPortfolioItems) => {
+                const savedRoles = editableRolesFromPortfolioItems(savedPortfolioItems);
+                setRoles(savedRoles);
+                setBaselineRoles(savedRoles);
+            },
         });
     };
 
@@ -156,13 +164,13 @@ export default function Portfolio({ portfolio_items }: Props) {
                             onClick={addRole}
                             className="border-[3px] border-ink bg-mint px-4 py-3 font-bold shadow-[4px_4px_0_var(--color-ink)]"
                         >
-                            Add Role
+                            Add Portfolio Item
                         </button>
                         <button
                             type="button"
                             onClick={save}
-                            disabled={processing}
-                            className="border-[3px] border-ink bg-yellow px-4 py-3 font-bold shadow-[4px_4px_0_var(--color-ink)] disabled:cursor-wait disabled:opacity-60"
+                            disabled={processing || !hasChanges}
+                            className="border-[3px] border-ink bg-yellow px-4 py-3 font-bold shadow-[4px_4px_0_var(--color-ink)] disabled:cursor-not-allowed disabled:border-gray-400 disabled:bg-gray-300 disabled:text-gray-600 disabled:shadow-none"
                         >
                             {processing ? 'Saving…' : 'Save'}
                         </button>
@@ -186,7 +194,7 @@ export default function Portfolio({ portfolio_items }: Props) {
                                     <div className="min-w-0 flex-1">
                                         <div className="flex flex-wrap items-baseline justify-between gap-3">
                                             <input
-                                                aria-label="Job or role title"
+                                                aria-label="Portfolio item title"
                                                 value={role.title}
                                                 onChange={(event) =>
                                                     updateRole(roleIndex, { title: event.currentTarget.value })
@@ -198,12 +206,12 @@ export default function Portfolio({ portfolio_items }: Props) {
                                             </span>
                                         </div>
                                         <input
-                                            aria-label="Role subtitle"
+                                            aria-label="Portfolio item subtitle"
                                             value={role.description}
                                             onChange={(event) =>
                                                 updateRole(roleIndex, { description: event.currentTarget.value })
                                             }
-                                            placeholder="Role subtitle"
+                                            placeholder="Portfolio item subtitle"
                                             className="mt-2 w-full border-0 border-b-2 border-transparent bg-transparent text-sm leading-relaxed focus:border-ink focus:outline-none"
                                         />
                                         <div className="mt-3 flex flex-wrap gap-3 text-sm">
@@ -211,7 +219,7 @@ export default function Portfolio({ portfolio_items }: Props) {
                                                 From
                                                 <input
                                                     type="date"
-                                                    aria-label="Role start date"
+                                                    aria-label="Portfolio item start date"
                                                     value={role.date_start}
                                                     onChange={(event) =>
                                                         updateRole(roleIndex, { date_start: event.currentTarget.value })
@@ -223,7 +231,7 @@ export default function Portfolio({ portfolio_items }: Props) {
                                                 To
                                                 <input
                                                     type="date"
-                                                    aria-label="Role end date"
+                                                    aria-label="Portfolio item end date"
                                                     value={role.date_end}
                                                     onChange={(event) =>
                                                         updateRole(roleIndex, { date_end: event.currentTarget.value })

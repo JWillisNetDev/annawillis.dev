@@ -22,12 +22,20 @@
 
 .mdx-content ul {
     list-style: disc outside !important;
+    padding-inline-start: 1.5rem !important;
 }
 
 .mdx-content ol {
     list-style: decimal outside !important;
+    padding-inline-start: 1.5rem !important;
 }
 
 .mdx-content li {
     display: list-item !important;
+    padding-left: 0.25rem !important;
+}
+
+.mdx-content li ul,
+.mdx-content li ol {
+    padding-inline-start: 1.5rem !important;
 }
