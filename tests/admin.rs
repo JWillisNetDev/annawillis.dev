@@ -1,4 +1,4 @@
-use app::models::{Post, User};
+use app::models::{PortfolioItem, Post, User};
 use laravel::model::{create, update};
 use laravel::testing::prelude::*;
 
@@ -35,6 +35,235 @@ async fn the_admin_login_page_is_rendered(app: Application) {
 #[laravel::test]
 async fn guests_are_redirected_from_the_create_post_page(app: Application) {
     app.get("/admin/blog").await.assert_redirect_to("/admin/login");
+}
+
+#[laravel::test]
+async fn guests_are_redirected_from_the_portfolio_page(app: Application) {
+    app.get("/admin/portfolio").await.assert_redirect_to("/admin/login");
+}
+
+#[laravel::test]
+async fn administrators_can_render_the_portfolio_page(app: Application) -> laravel::Result<()> {
+    let admin = create!(User::factory() {
+        is_admin: true,
+    })
+    .await?;
+
+    app.get("/admin/portfolio")
+        .acting_as(&admin)
+        .await
+        .assert_inertia()
+        .component("Admin/Portfolio");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn guests_are_redirected_from_portfolio_save(app: Application) {
+    app.put("/admin/portfolio").await.assert_redirect_to("/admin/login");
+}
+
+#[laravel::test]
+async fn administrators_can_save_portfolio_roles_and_children(app: Application) -> laravel::Result<()> {
+    let admin = create!(User::factory() {
+        is_admin: true,
+    })
+    .await?;
+
+    app.put("/admin/portfolio")
+        .acting_as(&admin)
+        .json(json!({
+            "portfolio_items": [{
+                "id": null,
+                "title": "Senior Designer",
+                "description": "Lead role",
+                "date_start": "2024-03-01T00:00:00Z",
+                "date_end": "2026-12-19T00:00:00Z",
+                "children": [{
+                    "id": null,
+                    "title": "Design System",
+                    "description": "# Built with MDX"
+                }]
+            }]
+        }))
+        .await
+        .assert_redirect_to("/admin/portfolio");
+
+    let parent = PortfolioItem::query()
+        .filter(PortfolioItem::child_of.is_null())
+        .first()
+        .await?
+        .expect("saved portfolio role");
+    assert_eq!(parent.title, "Senior Designer");
+    assert_eq!(parent.order, 0);
+
+    let child = PortfolioItem::query()
+        .filter(PortfolioItem::child_of.eq(parent.id))
+        .first()
+        .await?
+        .expect("saved portfolio child");
+    assert_eq!(child.title, "Design System");
+    assert_eq!(child.description.as_deref(), Some("# Built with MDX"));
+    assert_eq!(child.order, 0);
+
+    app.assert_database_count("portfolio_items", 2).await;
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn portfolio_save_rejects_duplicate_submitted_ids(app: Application) -> laravel::Result<()> {
+    let admin = create!(User::factory() {
+        is_admin: true,
+    })
+    .await?;
+    let parent = PortfolioItem::factory().create().await?;
+
+    app.put("/admin/portfolio")
+        .acting_as(&admin)
+        .json(json!({
+            "portfolio_items": [
+                {
+                    "id": parent.id,
+                    "title": "Role",
+                    "description": null,
+                    "date_start": "2024-03-01T00:00:00Z",
+                    "date_end": "2026-12-19T00:00:00Z",
+                    "children": []
+                },
+                {
+                    "id": parent.id,
+                    "title": "Duplicate role",
+                    "description": null,
+                    "date_start": "2024-03-01T00:00:00Z",
+                    "date_end": "2026-12-19T00:00:00Z",
+                    "children": []
+                }
+            ]
+        }))
+        .await
+        .assert_invalid(&["portfolio_items"]);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn portfolio_save_rejects_root_ids_used_as_children(app: Application) -> laravel::Result<()> {
+    let admin = create!(User::factory() {
+        is_admin: true,
+    })
+    .await?;
+    let parent = PortfolioItem::factory().create().await?;
+
+    app.put("/admin/portfolio")
+        .acting_as(&admin)
+        .json(json!({
+            "portfolio_items": [{
+                "id": null,
+                "title": "Role",
+                "description": null,
+                "date_start": "2024-03-01T00:00:00Z",
+                "date_end": "2026-12-19T00:00:00Z",
+                "children": [{
+                    "id": parent.id,
+                    "title": "Invalid child",
+                    "description": null
+                }]
+            }]
+        }))
+        .await
+        .assert_invalid(&["portfolio_items"]);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn portfolio_save_rejects_child_ids_used_as_roles(app: Application) -> laravel::Result<()> {
+    let admin = create!(User::factory() {
+        is_admin: true,
+    })
+    .await?;
+    let parent = PortfolioItem::factory().create().await?;
+    let child = create!(PortfolioItem {
+        title: "Child",
+        description: None::<String>,
+        child_of: Some(parent.id),
+        date_start: laravel::now(),
+        date_end: laravel::now(),
+        order: 0,
+    })
+    .await?;
+
+    app.put("/admin/portfolio")
+        .acting_as(&admin)
+        .json(json!({
+            "portfolio_items": [{
+                "id": child.id,
+                "title": "Invalid role",
+                "description": null,
+                "date_start": "2024-03-01T00:00:00Z",
+                "date_end": "2026-12-19T00:00:00Z",
+                "children": []
+            }]
+        }))
+        .await
+        .assert_invalid(&["portfolio_items"]);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn portfolio_save_rejects_stale_ids(app: Application) -> laravel::Result<()> {
+    let admin = create!(User::factory() {
+        is_admin: true,
+    })
+    .await?;
+
+    app.put("/admin/portfolio")
+        .acting_as(&admin)
+        .json(json!({
+            "portfolio_items": [{
+                "id": u64::MAX,
+                "title": "Stale role",
+                "description": null,
+                "date_start": "2024-03-01T00:00:00Z",
+                "date_end": "2026-12-19T00:00:00Z",
+                "children": []
+            }]
+        }))
+        .await
+        .assert_invalid(&["portfolio_items"]);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn administrators_can_delete_the_portfolio(app: Application) -> laravel::Result<()> {
+    let admin = create!(User::factory() {
+        is_admin: true,
+    })
+    .await?;
+
+    let parent = PortfolioItem::factory().create().await?;
+    create!(PortfolioItem {
+        title: "Child",
+        description: None::<String>,
+        child_of: Some(parent.id),
+        date_start: laravel::now(),
+        date_end: laravel::now(),
+        order: 0,
+    })
+    .await?;
+
+    app.put("/admin/portfolio")
+        .acting_as(&admin)
+        .json(json!({ "portfolio_items": [] }))
+        .await
+        .assert_redirect_to("/admin/portfolio");
+
+    app.assert_database_count("portfolio_items", 0).await;
+
+    Ok(())
 }
 
 #[laravel::test]

@@ -21,6 +21,12 @@ pub fn routes(route: &mut Router) {
     route.get("/admin/blog", posts::create).middleware(Authenticate);
     route.post("/admin/blog", posts::store).middleware(Authenticate);
     route
+        .get("/admin/portfolio", portfolio::admin_index)
+        .middleware(Authenticate);
+    route
+        .put("/admin/portfolio", portfolio::update)
+        .middleware(Authenticate);
+    route
         .inertia("/admin/reset-password", "Admin/ResetPassword")
         .middleware(Authenticate);
     route

@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import LinkButton from '../components/LinkButton';
 
 const links = [
     { label: 'Blog', href: '/blog', color: 'bg-peach' },
@@ -16,12 +16,14 @@ export default function Welcome() {
                     <ul className="grid gap-4 sm:grid-cols-3">
                         {links.map(({ label, href, color }) => (
                             <li key={label}>
-                                <Link
+                                <LinkButton
                                     href={href}
-                                    className={`block border-[3px] border-ink ${color} px-6 py-5 text-xl font-bold shadow-[5px_5px_0_var(--color-ink)] transition-transform hover:-translate-y-1 hover:translate-x-1 hover:shadow-[3px_3px_0_var(--color-ink)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink`}
+                                    tone={color === 'bg-peach' ? 'peach' : color === 'bg-mint' ? 'mint' : 'yellow'}
+                                    size="large"
+                                    className="block w-full"
                                 >
                                     {label}
-                                </Link>
+                                </LinkButton>
                             </li>
                         ))}
                     </ul>

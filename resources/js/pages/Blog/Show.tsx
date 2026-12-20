@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import LinkButton from '../../components/LinkButton';
 import MdxRenderer from '../../components/MdxRenderer';
 
 type Post = {
@@ -17,21 +17,9 @@ export default function Show({ post }: { post: Post }) {
     return (
         <main className="grid min-h-screen grid-cols-[clamp(1.5rem,8vw,8rem)_minmax(0,48rem)_clamp(1.5rem,8vw,8rem)] justify-center bg-paper py-16 text-ink">
             <article className="col-start-2 w-full">
-                <Link
-                    href="/blog"
-                    className="mb-8 inline-flex items-center gap-2 border-[3px] border-ink bg-yellow px-4 py-2 font-bold shadow-[4px_4px_0_var(--color-ink)]"
-                >
-                    <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="size-5">
-                        <path
-                            d="M16 10H4m0 0 5-5M4 10l5 5"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                        />
-                    </svg>
-                    <span>Blog</span>
-                </Link>
+                <LinkButton href="/blog" back className="mb-8">
+                    Blog
+                </LinkButton>
 
                 <header className="mb-10 border-[3px] border-ink bg-peach p-8 shadow-[6px_6px_0_var(--color-ink)] sm:p-12">
                     <h1 className="text-4xl font-black sm:text-6xl">{post.title}</h1>
