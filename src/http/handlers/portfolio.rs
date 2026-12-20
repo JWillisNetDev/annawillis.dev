@@ -80,6 +80,8 @@ pub async fn update(
 ) -> laravel::Result<Redirect> {
     user.authorize(AdminPolicy::view_dashboard, ()).await?;
 
+    validate_portfolio_hierarchy(&form).await?;
+
     for role in &form.portfolio_items {
         if role.date_start.parse::<laravel::time::Timestamp>().is_err()
             || role.date_end.parse::<laravel::time::Timestamp>().is_err()
@@ -174,4 +176,43 @@ pub async fn update(
     .await?;
 
     Ok(Redirect::to("/admin/portfolio").with("status", "Portfolio saved"))
+}
+
+async fn validate_portfolio_hierarchy(form: &SavePortfolio) -> laravel::Result<()> {
+    let mut submitted_ids = std::collections::HashSet::new();
+    for role in &form.portfolio_items {
+        if let Some(id) = role.id
+            && !submitted_ids.insert(id)
+        {
+            invalid!(portfolio_items => "A portfolio role or child ID was submitted more than once.");
+        }
+        for child in &role.children {
+            if let Some(id) = child.id
+                && !submitted_ids.insert(id)
+            {
+                invalid!(portfolio_items => "A portfolio role or child ID was submitted more than once.");
+            }
+        }
+    }
+
+    let existing = PortfolioItem::query().get().await?;
+    for role in &form.portfolio_items {
+        if let Some(id) = role.id {
+            let is_root = existing.iter().any(|item| item.id == id && item.child_of.is_none());
+            if !is_root {
+                invalid!(portfolio_items => "A submitted portfolio role ID is stale or does not identify a role.");
+            }
+        }
+
+        for child in &role.children {
+            if let Some(id) = child.id {
+                let is_child = existing.iter().any(|item| item.id == id && item.child_of.is_some());
+                if !is_child {
+                    invalid!(portfolio_items => "A submitted portfolio item ID is stale or does not identify a child.");
+                }
+            }
+        }
+    }
+
+    Ok(())
 }

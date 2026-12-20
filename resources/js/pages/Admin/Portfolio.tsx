@@ -1,87 +1,21 @@
-import { router } from '@inertiajs/react';
 import { useState, type DragEvent } from 'react';
 import LinkButton from '../../components/LinkButton';
 import MdxRenderer from '../../components/MdxRenderer';
-
-type PortfolioItemProps = {
-    id: number;
-    title: string;
-    description: string | null;
-    date_start: string;
-    date_end: string;
-    order: number;
-    children: PortfolioItemProps[];
-};
+import {
+    editableRolesFromPortfolioItems,
+    formatDate,
+    savePortfolio,
+    type EditableChild,
+    type EditableRole,
+    type PortfolioItemProps,
+} from '../../services/portfolio';
 
 type Props = {
     portfolio_items: PortfolioItemProps[];
 };
 
-type EditableChild = {
-    id: number | null;
-    title: string;
-    description: string;
-};
-
-type EditableRole = {
-    id: number | null;
-    title: string;
-    description: string;
-    date_start: string;
-    date_end: string;
-    children: EditableChild[];
-};
-
-type SavePortfolio = {
-    portfolio_items: Array<{
-        id: number | null;
-        title: string;
-        description: string | null;
-        date_start: string;
-        date_end: string;
-        children: Array<{
-            id: number | null;
-            title: string;
-            description: string | null;
-        }>;
-    }>;
-};
-
-function dateInputValue(timestamp: string) {
-    return timestamp ? timestamp.slice(0, 10) : '';
-}
-
-function timestampFromDate(value: string) {
-    return value ? `${value}T00:00:00Z` : '';
-}
-
-function formatDate(value: string) {
-    if (!value) {
-        return 'Present';
-    }
-
-    return new Intl.DateTimeFormat('en-US', {
-        year: 'numeric',
-        month: 'short',
-        timeZone: 'UTC',
-    }).format(new Date(`${value}T00:00:00Z`));
-}
-
 export default function Portfolio({ portfolio_items }: Props) {
-    const [roles, setRoles] = useState<EditableRole[]>(() =>
-        portfolio_items.map((item) => ({
-            id: item.id,
-            title: item.title,
-            description: item.description ?? '',
-            date_start: dateInputValue(item.date_start),
-            date_end: dateInputValue(item.date_end),
-            children: item.children.map((child) => ({
-                id: child.id,
-                title: child.title,
-                description: child.description ?? '',
-            })),
-        })),
-    );
+    const [roles, setRoles] = useState<EditableRole[]>(() => editableRolesFromPortfolioItems(portfolio_items));
     const [deleteTarget, setDeleteTarget] = useState<
         { kind: 'role'; roleIndex: number } | { kind: 'child'; roleIndex: number; childIndex: number } | null
     >(null);
@@ -198,26 +132,12 @@ export default function Portfolio({ portfolio_items }: Props) {
     };
 
     const save = () => {
-        const payload: SavePortfolio = {
-            portfolio_items: roles.map((role) => ({
-                id: role.id,
-                title: role.title,
-                description: role.description || null,
-                date_start: timestampFromDate(role.date_start),
-                date_end: timestampFromDate(role.date_end),
-                children: role.children.map((child) => ({
-                    id: child.id,
-                    title: child.title,
-                    description: child.description || null,
-                })),
-            })),
-        };
         setProcessing(true);
         setErrors({});
-        router.put('/admin/portfolio', payload, {
-            preserveScroll: true,
+        savePortfolio(roles, {
             onFinish: () => setProcessing(false),
             onError: (pageErrors) => setErrors(pageErrors),
+            onSuccess: (savedPortfolioItems) => setRoles(editableRolesFromPortfolioItems(savedPortfolioItems)),
         });
     };
 
