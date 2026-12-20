@@ -7,7 +7,7 @@ export type PortfolioItemProps = {
     date_start: string;
     date_end: string;
     order: number;
-    children: PortfolioItemProps[];
+    children?: PortfolioItemProps[];
 };
 
 export type EditableChild = {
@@ -73,7 +73,7 @@ export function editableRolesFromPortfolioItems(portfolioItems: PortfolioItemPro
         description: item.description ?? '',
         date_start: dateInputValue(item.date_start),
         date_end: dateInputValue(item.date_end),
-        children: item.children.map((child) => ({
+        children: (item.children ?? []).map((child) => ({
             id: child.id,
             title: child.title,
             description: child.description ?? '',
