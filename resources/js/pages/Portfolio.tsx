@@ -37,9 +37,14 @@ export default function Portfolio({ portfolio_items }: PortfolioProps) {
             >
                 <div className="flex items-baseline justify-between gap-4">
                     <h2 className={nested ? 'text-xl font-bold' : 'text-2xl font-bold sm:text-3xl'}>{item.title}</h2>
-                    <time dateTime={item.date_start} className="shrink-0 text-sm font-semibold uppercase tracking-wide">
-                        {formatDate(item.date_start)} - {formatDate(item.date_end)}
-                    </time>
+                    {!nested && (
+                        <time
+                            dateTime={item.date_start}
+                            className="shrink-0 text-sm font-semibold uppercase tracking-wide"
+                        >
+                            {formatDate(item.date_start)} - {formatDate(item.date_end)}
+                        </time>
+                    )}
                 </div>
                 {item.description &&
                     (nested ? (

@@ -1,4 +1,4 @@
-import { useState, type DragEvent } from 'react';
+import { useState } from 'react';
 import LinkButton from '../../components/LinkButton';
 import MdxRenderer from '../../components/MdxRenderer';
 import {
@@ -22,7 +22,6 @@ export default function Portfolio({ portfolio_items }: Props) {
     const [deleteTarget, setDeleteTarget] = useState<
         { kind: 'role'; roleIndex: number } | { kind: 'child'; roleIndex: number; childIndex: number } | null
     >(null);
-    const [draggedChild, setDraggedChild] = useState<{ roleIndex: number; childIndex: number } | null>(null);
     const [processing, setProcessing] = useState(false);
     const [errors, setErrors] = useState<Record<string, string>>({});
     const hasChanges = JSON.stringify(roles) !== JSON.stringify(baselineRoles);
@@ -87,30 +86,23 @@ export default function Portfolio({ portfolio_items }: Props) {
         });
     };
 
-    const dropChild = (event: DragEvent<HTMLElement>, targetRoleIndex: number, targetChildIndex: number) => {
-        event.preventDefault();
-        event.stopPropagation();
-        if (!draggedChild) {
-            return;
-        }
+    const moveChild = (roleIndex: number, childIndex: number, direction: -1 | 1) => {
+        setRoles((current) =>
+            current.map((role, roleIndexToUpdate) => {
+                if (roleIndexToUpdate !== roleIndex) {
+                    return role;
+                }
 
-        setRoles((current) => {
-            const next = current.map((role) => ({ ...role, children: [...role.children] }));
-            const source = next[draggedChild.roleIndex];
-            const [child] = source.children.splice(draggedChild.childIndex, 1);
-            if (!child) {
-                return current;
-            }
+                const targetIndex = childIndex + direction;
+                if (targetIndex < 0 || targetIndex >= role.children.length) {
+                    return role;
+                }
 
-            const target = next[targetRoleIndex];
-            let insertionIndex = targetChildIndex;
-            if (draggedChild.roleIndex === targetRoleIndex && draggedChild.childIndex < targetChildIndex) {
-                insertionIndex -= 1;
-            }
-            target.children.splice(Math.max(0, insertionIndex), 0, child);
-            return next;
-        });
-        setDraggedChild(null);
+                const children = [...role.children];
+                [children[childIndex], children[targetIndex]] = [children[targetIndex], children[childIndex]];
+                return { ...role, children };
+            }),
+        );
     };
 
     const confirmDelete = () => {
@@ -271,29 +263,32 @@ export default function Portfolio({ portfolio_items }: Props) {
                                     </div>
                                 </div>
 
-                                <div
-                                    className="mt-4 flex flex-col gap-4 border-l-[3px] border-ink pl-4"
-                                    onDragOver={(event) => event.preventDefault()}
-                                    onDrop={(event) => dropChild(event, roleIndex, role.children.length)}
-                                >
+                                <div className="mt-4 flex flex-col gap-4 border-l-[3px] border-ink pl-4">
                                     {role.children.map((child, childIndex) => (
                                         <article
                                             key={child.id ?? `new-child-${roleIndex}-${childIndex}`}
-                                            draggable
-                                            onDragStart={() => setDraggedChild({ roleIndex, childIndex })}
-                                            onDragEnd={() => setDraggedChild(null)}
-                                            onDragOver={(event) => event.preventDefault()}
-                                            onDrop={(event) => dropChild(event, roleIndex, childIndex)}
                                             className="grid grid-cols-[40px_1fr_40px] gap-3 border-2 border-ink bg-mint p-4"
                                         >
-                                            <button
-                                                type="button"
-                                                aria-label={`Drag ${child.title} to reorder`}
-                                                className="cursor-grab border-2 border-ink bg-white text-lg font-black"
-                                                title="Drag to reorder"
-                                            >
-                                                ⋮⋮
-                                            </button>
+                                            <div className="flex flex-col gap-2">
+                                                <button
+                                                    type="button"
+                                                    aria-label={`Move ${child.title} up`}
+                                                    onClick={() => moveChild(roleIndex, childIndex, -1)}
+                                                    disabled={childIndex === 0}
+                                                    className="grid size-9 place-items-center border-2 border-ink bg-white text-lg font-black disabled:cursor-not-allowed disabled:opacity-40"
+                                                >
+                                                    ↑
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    aria-label={`Move ${child.title} down`}
+                                                    onClick={() => moveChild(roleIndex, childIndex, 1)}
+                                                    disabled={childIndex === role.children.length - 1}
+                                                    className="grid size-9 place-items-center border-2 border-ink bg-white text-lg font-black disabled:cursor-not-allowed disabled:opacity-40"
+                                                >
+                                                    ↓
+                                                </button>
+                                            </div>
                                             <div className="grid gap-3">
                                                 <input
                                                     aria-label="Portfolio item title"
