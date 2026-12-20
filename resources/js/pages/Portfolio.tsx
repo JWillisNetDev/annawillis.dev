@@ -1,4 +1,5 @@
 import LinkButton from '../components/LinkButton';
+import MdxRenderer from '../components/MdxRenderer';
 
 type PortfolioItemProps = {
     id: number;
@@ -34,11 +35,18 @@ export default function Portfolio({ portfolio_items }: PortfolioProps) {
                     nested ? 'bg-mint' : 'bg-peach'
                 }`}
             >
-                <h2 className={nested ? 'text-xl font-bold' : 'text-2xl font-bold sm:text-3xl'}>{item.title}</h2>
-                {item.description && <p className="leading-relaxed">{item.description}</p>}
-                <time dateTime={item.date_start} className="text-sm font-semibold uppercase tracking-wide">
-                    {formatDate(item.date_start)} - {formatDate(item.date_end)}
-                </time>
+                <div className="flex items-baseline justify-between gap-4">
+                    <h2 className={nested ? 'text-xl font-bold' : 'text-2xl font-bold sm:text-3xl'}>{item.title}</h2>
+                    <time dateTime={item.date_start} className="shrink-0 text-sm font-semibold uppercase tracking-wide">
+                        {formatDate(item.date_start)} - {formatDate(item.date_end)}
+                    </time>
+                </div>
+                {item.description &&
+                    (nested ? (
+                        <MdxRenderer source={item.description} />
+                    ) : (
+                        <p className="leading-relaxed">{item.description}</p>
+                    ))}
                 {children.length > 0 && (
                     <div className="flex flex-col gap-4 border-l-[3px] border-ink pl-4 pt-2">
                         {children.map((child) => renderItem(child, true))}

@@ -28,7 +28,9 @@ const components = {
     h6: ({ children }: { children?: ReactNode }) => (
         <h6 className="mt-4 text-base leading-tight font-bold uppercase first:mt-0">{children}</h6>
     ),
-    p: ({ children }: { children?: ReactNode }) => <p className="mt-4 leading-7 first:mt-0">{children}</p>,
+    p: ({ children }: { children?: ReactNode }) => (
+        <p className="mt-4 leading-7 whitespace-pre-wrap first:mt-0">{children}</p>
+    ),
     a: ({ children, href }: { children?: ReactNode; href?: string }) => (
         <a
             href={href}
